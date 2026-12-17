@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import './App.css'
 
@@ -28,6 +29,9 @@ function App() {
     date: new Date().toISOString().slice(0, 10),
   })
 
+  const [search, setSearch] = useState('')
+  const [filterType, setFilterType] = useState('Semua')
+
   // Simpan transaksi ke localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions))
@@ -43,10 +47,9 @@ function App() {
     .filter((item) => item.type === 'Pengeluaran')
     .reduce((total, item) => total + item.amount, 0)
 
-  // Menghitung saldo
   const balance = totalIncome - totalExpense
 
-  // Mengubah nilai input biasa
+  // Menangani perubahan input
   const handleChange = (event) => {
     const { name, value } = event.target
 
@@ -56,7 +59,7 @@ function App() {
     }))
   }
 
-  // Mengubah nominal menjadi format ribuan
+  // Format nominal ribuan
   const handleAmountChange = (event) => {
     const value = event.target.value.replace(/\D/g, '')
 
@@ -106,9 +109,35 @@ function App() {
     })
   }
 
+  // Menghapus transaksi
+  const handleDelete = (id) => {
+    const confirmed = window.confirm(
+      'Apakah kamu yakin ingin menghapus transaksi ini?'
+    )
+
+    if (!confirmed) return
+
+    setTransactions((previous) =>
+      previous.filter((item) => item.id !== id)
+    )
+  }
+
+  // Pencarian dan filter transaksi
+  const filteredTransactions = transactions.filter((item) => {
+    const keyword = search.toLowerCase()
+
+    const matchesSearch =
+      item.description.toLowerCase().includes(keyword) ||
+      item.category.toLowerCase().includes(keyword)
+
+    const matchesType =
+      filterType === 'Semua' || item.type === filterType
+
+    return matchesSearch && matchesType
+  })
+
   return (
     <main className="app">
-
       {/* HEADER */}
       <header className="header">
         <div>
@@ -127,7 +156,6 @@ function App() {
 
       {/* RINGKASAN */}
       <section className="summary">
-
         <article className="summary-card income">
           <p>Total Pemasukan</p>
           <h3>{formatRupiah(totalIncome)}</h3>
@@ -137,7 +165,6 @@ function App() {
           <p>Total Pengeluaran</p>
           <h3>{formatRupiah(totalExpense)}</h3>
         </article>
-
       </section>
 
       {/* FORM TRANSAKSI */}
@@ -145,7 +172,6 @@ function App() {
         <h2>Tambah Transaksi</h2>
 
         <form onSubmit={handleSubmit}>
-
           <label>
             Deskripsi
             <input
@@ -215,47 +241,86 @@ function App() {
           <button type="submit">
             Simpan Transaksi
           </button>
-
         </form>
       </section>
 
       {/* RIWAYAT TRANSAKSI */}
       <section className="history-card">
-        <h2>Transaksi Terbaru</h2>
+        <h2>Riwayat Transaksi</h2>
 
-        {transactions.length === 0 ? (
+        {/* PENCARIAN */}
+        <input
+          type="search"
+          className="search-input"
+          placeholder="Cari deskripsi atau kategori..."
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+
+        {/* FILTER */}
+        <div className="filter-buttons">
+          {['Semua', 'Pemasukan', 'Pengeluaran'].map((type) => (
+            <button
+              key={type}
+              type="button"
+              className={
+                filterType === type ? 'filter-button active' : 'filter-button'
+              }
+              onClick={() => setFilterType(type)}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+
+        {/* DAFTAR TRANSAKSI */}
+        {filteredTransactions.length === 0 ? (
           <p className="empty">
-            Belum ada transaksi. Tambahkan transaksi pertamamu.
+            {transactions.length === 0
+              ? 'Belum ada transaksi. Tambahkan transaksi pertamamu.'
+              : 'Transaksi tidak ditemukan.'}
           </p>
         ) : (
-          <ul>
-            {transactions.slice(0, 5).map((item) => (
+          <ul className="transaction-list">
+            {filteredTransactions.map((item) => (
               <li key={item.id}>
-
-                <div>
+                <div className="transaction-info">
                   <strong>{item.description}</strong>
                   <small>
                     {item.category} • {item.date}
                   </small>
                 </div>
 
-                <span
-                  className={
-                    item.type === 'Pemasukan'
-                      ? 'positive'
-                      : 'negative'
-                  }
-                >
-                  {item.type === 'Pemasukan' ? '+' : '-'}
-                  {formatRupiah(item.amount)}
-                </span>
+                <div className="transaction-actions">
+                  <span
+                    className={
+                      item.type === 'Pemasukan'
+                        ? 'positive'
+                        : 'negative'
+                    }
+                  >
+                    {item.type === 'Pemasukan' ? '+' : '-'}
+                    {formatRupiah(item.amount)}
+                  </span>
 
+                  <button
+                    type="button"
+                    className="delete-button"
+                    onClick={() => handleDelete(item.id)}
+                    aria-label={`Hapus ${item.description}`}
+                  >
+                    Hapus
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
         )}
-      </section>
 
+        <p className="transaction-count">
+          Menampilkan {filteredTransactions.length} dari {transactions.length} transaksi
+        </p>
+      </section>
     </main>
   )
 }
