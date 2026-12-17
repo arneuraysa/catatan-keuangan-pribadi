@@ -1,121 +1,262 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
 import './App.css'
 
+const STORAGE_KEY = 'catatan-keuangan-transactions'
+
+const formatRupiah = (amount) =>
+  new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(amount)
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [transactions, setTransactions] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
+
+  const [form, setForm] = useState({
+    description: '',
+    type: 'Pemasukan',
+    category: '',
+    amount: '',
+    date: new Date().toISOString().slice(0, 10),
+  })
+
+  // Simpan transaksi ke localStorage
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions))
+  }, [transactions])
+
+  // Menghitung total pemasukan
+  const totalIncome = transactions
+    .filter((item) => item.type === 'Pemasukan')
+    .reduce((total, item) => total + item.amount, 0)
+
+  // Menghitung total pengeluaran
+  const totalExpense = transactions
+    .filter((item) => item.type === 'Pengeluaran')
+    .reduce((total, item) => total + item.amount, 0)
+
+  // Menghitung saldo
+  const balance = totalIncome - totalExpense
+
+  // Mengubah nilai input biasa
+  const handleChange = (event) => {
+    const { name, value } = event.target
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }))
+  }
+
+  // Mengubah nominal menjadi format ribuan
+  const handleAmountChange = (event) => {
+    const value = event.target.value.replace(/\D/g, '')
+
+    setForm((previous) => ({
+      ...previous,
+      amount: value,
+    }))
+  }
+
+  // Menambahkan transaksi
+  const handleSubmit = (event) => {
+    event.preventDefault()
+
+    const amount = Number(form.amount)
+
+    if (
+      !form.description.trim() ||
+      !form.category.trim() ||
+      !form.date ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    ) {
+      alert('Lengkapi seluruh data dengan nominal yang valid.')
+      return
+    }
+
+    const newTransaction = {
+      id: Date.now(),
+      description: form.description.trim(),
+      type: form.type,
+      category: form.category.trim(),
+      amount,
+      date: form.date,
+    }
+
+    setTransactions((previous) => [
+      newTransaction,
+      ...previous,
+    ])
+
+    setForm({
+      description: '',
+      type: 'Pemasukan',
+      category: '',
+      amount: '',
+      date: new Date().toISOString().slice(0, 10),
+    })
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <main className="app">
+
+      {/* HEADER */}
+      <header className="header">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+          <p className="eyebrow">PERSONAL FINANCE</p>
+          <h1>Catatan Keuangan</h1>
+          <p>Kelola keuanganmu dengan lebih teratur.</p>
+        </div>
+      </header>
+
+      {/* SALDO */}
+      <section className="balance-card">
+        <p>Total Saldo</p>
+        <h2>{formatRupiah(balance)}</h2>
+        <span>Ringkasan keuangan pribadimu</span>
+      </section>
+
+      {/* RINGKASAN */}
+      <section className="summary">
+
+        <article className="summary-card income">
+          <p>Total Pemasukan</p>
+          <h3>{formatRupiah(totalIncome)}</h3>
+        </article>
+
+        <article className="summary-card expense">
+          <p>Total Pengeluaran</p>
+          <h3>{formatRupiah(totalExpense)}</h3>
+        </article>
+
+      </section>
+
+      {/* FORM TRANSAKSI */}
+      <section className="form-card">
+        <h2>Tambah Transaksi</h2>
+
+        <form onSubmit={handleSubmit}>
+
+          <label>
+            Deskripsi
+            <input
+              type="text"
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              placeholder="Contoh: Gaji bulanan"
+              required
+            />
+          </label>
+
+          <label>
+            Jenis Transaksi
+            <select
+              name="type"
+              value={form.type}
+              onChange={handleChange}
+            >
+              <option value="Pemasukan">Pemasukan</option>
+              <option value="Pengeluaran">Pengeluaran</option>
+            </select>
+          </label>
+
+          <label>
+            Kategori
+            <input
+              type="text"
+              name="category"
+              value={form.category}
+              onChange={handleChange}
+              placeholder="Contoh: Gaji, Makanan"
+              required
+            />
+          </label>
+
+          <label>
+            Nominal (Rp)
+            <input
+              type="text"
+              name="amount"
+              inputMode="numeric"
+              value={
+                form.amount
+                  ? new Intl.NumberFormat('id-ID').format(
+                      Number(form.amount)
+                    )
+                  : ''
+              }
+              onChange={handleAmountChange}
+              placeholder="Contoh: 10.000.000"
+              required
+            />
+          </label>
+
+          <label>
+            Tanggal
+            <input
+              type="date"
+              name="date"
+              value={form.date}
+              onChange={handleChange}
+              required
+            />
+          </label>
+
+          <button type="submit">
+            Simpan Transaksi
+          </button>
+
+        </form>
+      </section>
+
+      {/* RIWAYAT TRANSAKSI */}
+      <section className="history-card">
+        <h2>Transaksi Terbaru</h2>
+
+        {transactions.length === 0 ? (
+          <p className="empty">
+            Belum ada transaksi. Tambahkan transaksi pertamamu.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+        ) : (
+          <ul>
+            {transactions.slice(0, 5).map((item) => (
+              <li key={item.id}>
+
+                <div>
+                  <strong>{item.description}</strong>
+                  <small>
+                    {item.category} • {item.date}
+                  </small>
+                </div>
+
+                <span
+                  className={
+                    item.type === 'Pemasukan'
+                      ? 'positive'
+                      : 'negative'
+                  }
+                >
+                  {item.type === 'Pemasukan' ? '+' : '-'}
+                  {formatRupiah(item.amount)}
+                </span>
+
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    </main>
   )
 }
 

@@ -1,184 +1,357 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+/* =========================
+   GLOBAL
+========================= */
+* {
+  box-sizing: border-box;
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f3f8ff;
+  color: #304b68;
 }
 
-#center {
+button,
+input,
+select {
+  font: inherit;
+}
+
+/* =========================
+   MAIN DASHBOARD
+========================= */
+.app {
+  width: 100%;
+  max-width: 1600px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 22px 4%;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "header header"
+    "balance summary"
+    "form history";
+  gap: 18px;
+  overflow: hidden;
+}
+
+/* =========================
+   HEADER
+========================= */
+.header {
+  grid-area: header;
+  margin: 0;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: #80a9d0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.header h1 {
+  margin: 0;
+  color: #315477;
+  font-size: 27px;
+}
+
+.header p:last-child {
+  margin: 5px 0 0;
+  color: #8b9eaf;
+  font-size: 13px;
+}
+
+/* =========================
+   BALANCE
+========================= */
+.balance-card {
+  grid-area: balance;
+  padding: 22px 26px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #cce5ff, #e5f2ff);
+  box-shadow: 0 6px 20px #b8d7f333;
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  justify-content: center;
 }
 
-#next-steps {
+.balance-card p {
+  margin: 0 0 9px;
+  color: #52799f;
+  font-size: 14px;
+}
+
+.balance-card h2 {
+  margin: 0 0 8px;
+  color: #315477;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.balance-card span {
+  color: #7192b1;
+  font-size: 12px;
+}
+
+/* =========================
+   SUMMARY
+========================= */
+.summary {
+  grid-area: summary;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+}
+
+.summary-card {
+  padding: 20px;
+  border: 1px solid #e5edf6;
+  border-radius: 18px;
+  background: #fff;
   display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 5px 16px #b8d7f322;
 }
 
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
+.summary-card p {
+  margin: 0 0 12px;
+  color: #8a9bad;
+  font-size: 13px;
 }
 
-#next-steps ul {
+.summary-card h3 {
+  margin: 0;
+  font-size: clamp(15px, 1.8vw, 21px);
+  overflow-wrap: anywhere;
+}
+
+.income h3 {
+  color: #659bcb;
+}
+
+.expense h3 {
+  color: #e4a06e;
+}
+
+/* =========================
+   FORM
+========================= */
+.form-card {
+  grid-area: form;
+  min-height: 0;
+  padding: 22px;
+  border: 1px solid #e6eef7;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 18px #b8d7f322;
+  overflow-y: auto;
+}
+
+.form-card h2,
+.history-card h2 {
+  margin: 0 0 18px;
+  color: #315477;
+  font-size: 19px;
+}
+
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #58738d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+form input,
+form select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #dce8f5;
+  border-radius: 9px;
+  outline: none;
+  background: #fafdff;
+  color: #304b68;
+  font-size: 13px;
+}
+
+form input:focus,
+form select:focus {
+  border-color: #83b9e8;
+  box-shadow: 0 0 0 3px #dceeff;
+}
+
+form button {
+  grid-column: 1 / -1;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #83b8e5;
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+form button:hover {
+  background: #659fd5;
+}
+
+/* =========================
+   TRANSACTION HISTORY
+========================= */
+.history-card {
+  grid-area: history;
+  min-height: 0;
+  padding: 22px;
+  border: 1px solid #e6eef7;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 18px #b8d7f322;
+  overflow-y: auto;
+}
+
+.empty {
+  padding: 18px;
+  border-radius: 12px;
+  background: #fff4e9;
+  color: #bd895f;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.history-card ul {
   list-style: none;
   padding: 0;
+  margin: 0;
+}
+
+.history-card li {
   display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #edf2f8;
+}
 
-  .logo {
-    height: 18px;
+.history-card li:last-child {
+  border-bottom: none;
+}
+
+.history-card li div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.history-card li strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.history-card small {
+  color: #91a2b3;
+  font-size: 11px;
+}
+
+.history-card li span {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.positive {
+  color: #659bcb;
+}
+
+.negative {
+  color: #df9b69;
+}
+
+/* =========================
+   RESPONSIVE TABLET
+========================= */
+@media (max-width: 900px) {
+  .app {
+    padding: 20px;
+    gap: 14px;
   }
 
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
+  .summary-card {
+    padding: 14px;
+  }
+
+  .form-card,
+  .history-card {
+    padding: 18px;
+  }
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
+@media (max-width: 600px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
     display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
+    flex-direction: column;
+    overflow: visible;
+    padding: 22px 16px;
+    gap: 14px;
   }
 
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
-  width: 100%;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+  .header h1 {
+    font-size: 24px;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .balance-card {
+    padding: 22px;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+
+  .summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .summary-card {
+    padding: 15px;
+  }
+
+  .summary-card h3 {
+    font-size: 15px;
+  }
+
+  .form-card,
+  .history-card {
+    padding: 18px;
+    overflow: visible;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  form button {
+    grid-column: 1;
   }
 }
