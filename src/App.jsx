@@ -32,24 +32,41 @@ function App() {
   const [search, setSearch] = useState('')
   const [filterType, setFilterType] = useState('Semua')
 
-  // Simpan transaksi ke localStorage
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions))
   }, [transactions])
 
-  // Menghitung total pemasukan
   const totalIncome = transactions
     .filter((item) => item.type === 'Pemasukan')
     .reduce((total, item) => total + item.amount, 0)
 
-  // Menghitung total pengeluaran
   const totalExpense = transactions
     .filter((item) => item.type === 'Pengeluaran')
     .reduce((total, item) => total + item.amount, 0)
 
   const balance = totalIncome - totalExpense
 
-  // Menangani perubahan input
+  // Mengelompokkan pengeluaran berdasarkan kategori
+  const expenseByCategory = Object.values(
+    transactions
+      .filter((item) => item.type === 'Pengeluaran')
+      .reduce((result, item) => {
+        const category = item.category.trim()
+
+        if (!result[category]) {
+          result[category] = {
+            category,
+            total: 0,
+          }
+        }
+
+        result[category].total += item.amount
+        return result
+      }, {})
+  ).sort((a, b) => b.total - a.total)
+
+  const highestExpenseCategory = expenseByCategory[0]
+
   const handleChange = (event) => {
     const { name, value } = event.target
 
@@ -59,7 +76,6 @@ function App() {
     }))
   }
 
-  // Format nominal ribuan
   const handleAmountChange = (event) => {
     const value = event.target.value.replace(/\D/g, '')
 
@@ -69,7 +85,6 @@ function App() {
     }))
   }
 
-  // Menambahkan transaksi
   const handleSubmit = (event) => {
     event.preventDefault()
 
@@ -109,7 +124,6 @@ function App() {
     })
   }
 
-  // Menghapus transaksi
   const handleDelete = (id) => {
     const confirmed = window.confirm(
       'Apakah kamu yakin ingin menghapus transaksi ini?'
@@ -122,7 +136,6 @@ function App() {
     )
   }
 
-  // Pencarian dan filter transaksi
   const filteredTransactions = transactions.filter((item) => {
     const keyword = search.toLowerCase()
 
@@ -138,7 +151,6 @@ function App() {
 
   return (
     <main className="app">
-      {/* HEADER */}
       <header className="header">
         <div>
           <p className="eyebrow">PERSONAL FINANCE</p>
@@ -147,14 +159,12 @@ function App() {
         </div>
       </header>
 
-      {/* SALDO */}
       <section className="balance-card">
         <p>Total Saldo</p>
         <h2>{formatRupiah(balance)}</h2>
         <span>Ringkasan keuangan pribadimu</span>
       </section>
 
-      {/* RINGKASAN */}
       <section className="summary">
         <article className="summary-card income">
           <p>Total Pemasukan</p>
@@ -167,7 +177,62 @@ function App() {
         </article>
       </section>
 
-      {/* FORM TRANSAKSI */}
+      {/* ANALISIS PENGELUARAN */}
+      <section className="analytics-card">
+        <div className="analytics-header">
+          <div>
+            <p className="eyebrow">FINANCIAL INSIGHT</p>
+            <h2>Analisis Pengeluaran</h2>
+          </div>
+          <span className="analytics-total">
+            {formatRupiah(totalExpense)}
+          </span>
+        </div>
+
+        {expenseByCategory.length === 0 ? (
+          <p className="empty">
+            Belum ada data pengeluaran untuk dianalisis.
+          </p>
+        ) : (
+          <>
+            {highestExpenseCategory && (
+              <div className="highest-category">
+                <span>Kategori pengeluaran terbesar</span>
+                <strong>{highestExpenseCategory.category}</strong>
+                <b>{formatRupiah(highestExpenseCategory.total)}</b>
+              </div>
+            )}
+
+            <div className="category-analysis">
+              {expenseByCategory.map((item) => {
+                const percentage =
+                  totalExpense > 0
+                    ? (item.total / totalExpense) * 100
+                    : 0
+
+                return (
+                  <div className="category-item" key={item.category}>
+                    <div className="category-heading">
+                      <strong>{item.category}</strong>
+                      <span>{percentage.toFixed(1)}%</span>
+                    </div>
+
+                    <div className="category-track">
+                      <div
+                        className="category-progress"
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+
+                    <small>{formatRupiah(item.total)}</small>
+                  </div>
+                )
+              })}
+            </div>
+          </>
+        )}
+      </section>
+
       <section className="form-card">
         <h2>Tambah Transaksi</h2>
 
@@ -238,17 +303,13 @@ function App() {
             />
           </label>
 
-          <button type="submit">
-            Simpan Transaksi
-          </button>
+          <button type="submit">Simpan Transaksi</button>
         </form>
       </section>
 
-      {/* RIWAYAT TRANSAKSI */}
       <section className="history-card">
         <h2>Riwayat Transaksi</h2>
 
-        {/* PENCARIAN */}
         <input
           type="search"
           className="search-input"
@@ -257,14 +318,15 @@ function App() {
           onChange={(event) => setSearch(event.target.value)}
         />
 
-        {/* FILTER */}
         <div className="filter-buttons">
           {['Semua', 'Pemasukan', 'Pengeluaran'].map((type) => (
             <button
               key={type}
               type="button"
               className={
-                filterType === type ? 'filter-button active' : 'filter-button'
+                filterType === type
+                  ? 'filter-button active'
+                  : 'filter-button'
               }
               onClick={() => setFilterType(type)}
             >
@@ -273,7 +335,6 @@ function App() {
           ))}
         </div>
 
-        {/* DAFTAR TRANSAKSI */}
         {filteredTransactions.length === 0 ? (
           <p className="empty">
             {transactions.length === 0
