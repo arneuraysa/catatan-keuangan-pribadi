@@ -1,3 +1,3 @@
 # Catatan Keuangan Pribadi
 
-Status dokumentasi: Versi GitHub.
+Status dokumentasi: Versi lokal dan GitHub telah digabungkan.
