@@ -25,19 +25,18 @@ select {
 .app {
   width: 100%;
   max-width: 1600px;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
   margin: 0 auto;
   padding: 22px 4%;
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto auto 1fr;
   grid-template-areas:
     "header header"
     "balance summary"
+    "analytics analytics"
     "form history";
   gap: 18px;
-  overflow: hidden;
 }
 
 /* =========================
@@ -137,6 +136,110 @@ select {
 
 .expense h3 {
   color: #e4a06e;
+}
+
+/* =========================
+   ANALISIS PENGELUARAN
+========================= */
+.analytics-card {
+  grid-area: analytics;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e6eef7;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 18px #b8d7f322;
+}
+
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.analytics-header h2 {
+  margin: 5px 0 0;
+  color: #315477;
+  font-size: 19px;
+}
+
+.analytics-total {
+  color: #315f91;
+  font-weight: 700;
+  font-size: 15px;
+  text-align: right;
+}
+
+.highest-category {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px;
+  margin-bottom: 22px;
+  background: #fff0df;
+  border-radius: 13px;
+}
+
+.highest-category span {
+  color: #98602c;
+  font-size: 12px;
+}
+
+.highest-category strong {
+  color: #74451f;
+  font-size: 18px;
+}
+
+.highest-category b {
+  color: #a85d20;
+  font-size: 15px;
+}
+
+.category-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.category-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.category-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #294766;
+  font-size: 14px;
+}
+
+.category-heading span {
+  color: #52769b;
+  font-weight: 700;
+}
+
+.category-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  background: #eaf1f8;
+  border-radius: 20px;
+}
+
+.category-progress {
+  height: 100%;
+  background: #83b8e8;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.category-item small {
+  color: #71869b;
+  font-size: 12px;
 }
 
 /* =========================
@@ -396,7 +499,8 @@ form button:hover {
   }
 
   .form-card,
-  .history-card {
+  .history-card,
+  .analytics-card {
     padding: 18px;
   }
 
@@ -410,11 +514,9 @@ form button:hover {
 ========================= */
 @media (max-width: 600px) {
   .app {
-    height: auto;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    overflow: visible;
     padding: 22px 16px;
     gap: 14px;
   }
@@ -440,7 +542,8 @@ form button:hover {
   }
 
   .form-card,
-  .history-card {
+  .history-card,
+  .analytics-card {
     padding: 18px;
     overflow: visible;
   }
@@ -460,5 +563,13 @@ form button:hover {
   .transaction-actions {
     flex-direction: column;
     align-items: flex-end;
+  }
+
+  .analytics-header h2 {
+    font-size: 17px;
+  }
+
+  .analytics-total {
+    font-size: 13px;
   }
 }
